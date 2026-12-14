@@ -92,13 +92,14 @@ pageextension 50110 "StandardPriceListExt" extends "ABAS Price List Worksheet"
                     if TargetPriceListCode <> '' then
                         if Confirm(StrSubstNo(ConfirmRunQst, TargetPriceListCode), false) then begin
                             LinesFound := SalesPriceMgt.FilterStandardPriceList(TargetPriceListCode, false, TempChangeLog);
-                            Message(RemoveMsg, LinesFound, TargetPriceListCode);
+                            Commit();
 
                             if LinesFound > 0 then begin
                                 TempChangeLog.Reset();
                                 Page.RunModal(Page::"Price Conflict Audit Log", TempChangeLog);
                             end;
 
+                            Message(RemoveMsg, LinesFound, TargetPriceListCode);
                             CurrPage.Update(false);
                         end;
                 end;

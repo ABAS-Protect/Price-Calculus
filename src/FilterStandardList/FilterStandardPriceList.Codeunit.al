@@ -18,6 +18,7 @@ codeunit 50107 "Filter Standard Price List"
         PriceListHeader: Record "Price List Header";
         LinesToDelete: Record "Price List Line";
         ShouldDelete: Boolean;
+        WasActive: Boolean;
         ConflictReason: Text[100];
         CompetingPriceListCode: Code[20];
         ExactItemVariantMsg: Label 'Exact item and variant match found in another price list.';
@@ -29,12 +30,14 @@ codeunit 50107 "Filter Standard Price List"
             exit(0);
 
         DeletedCount := 0;
+        WasActive := false;
         TempChangeLogBuffer.Reset();
         TempChangeLogBuffer.DeleteAll();
 
         if not DryRun then
             if PriceListHeader.Get(SelectedPriceListCode) then begin
                 if PriceListHeader.Status = PriceListHeader.Status::Active then begin
+                    WasActive := true;
                     PriceListHeader.Status := PriceListHeader.Status::Draft;
                     PriceListHeader.Modify(false);
                 end;
@@ -120,7 +123,7 @@ codeunit 50107 "Filter Standard Price List"
             LinesToDelete.DeleteAll(true);
         end;
 
-        if not DryRun then
+        if (not DryRun) and WasActive then
             if PriceListHeader.Get(SelectedPriceListCode) then begin
                 PriceListHeader.Status := PriceListHeader.Status::Active;
                 PriceListHeader.Modify(false);
